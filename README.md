@@ -20,6 +20,9 @@ BlocklyDuino v2 (block programming for Arduino), set up so students can **compil
 - About 40 standard blocks (random number, round, constrain, text length/search/substring/case/trim/count/replace/reverse, colours, switch, null, prompt) had broken Arduino code generators. They now produce valid C++. The Lists category was removed because Blockly lists have no Arduino C++ equivalent and never compiled. Every block in the toolbox was compiled in testing.
 - Serial print blocks start `Serial` at 9600 automatically if the "serial init" block is missing.
 - Variables of every type are declared correctly. The original skipped one type.
+- Blocks are compact by default (no big part pictures) with Arduino-style names: digitalWrite, analogRead, tone, Serial print... Set `blockPictures: true` in `config.js` to bring the pictures back.
+- The blocks and code panel always fill the screen. The divider drags smoothly (mouse, trackpad or touch), double-click hides the code, and the page remembers the size.
+- Serial.begin defaults to 9600, the same as the Serial Monitor.
 - The default board is the Arduino Uno, and changing boards no longer breaks the page address.
 
 ## License

@@ -101,3 +101,27 @@
 
 /* the old "verbose" checkbox only worked with the desktop helper */
 #checkDetails { visibility: hidden; }
+
+/* ---- Layout: blocks and code always fill the width ----------------------- */
+:root { --cr-code-width: 35%; }
+#wrapper_up { display: flex; flex-wrap: nowrap; overflow: hidden; }
+#content_area { flex: 1 1 auto; width: auto !important; min-width: 200px; }
+#separator {
+  flex: 0 0 14px;
+  width: 14px;
+  left: auto !important;
+  touch-action: none;
+  background-color: #00878f;
+  position: relative;
+}
+#separator:hover { background-color: #00a3ad; }
+#content_code {
+  flex: 0 0 var(--cr-code-width);
+  width: auto !important;
+  min-width: 0;
+  overflow: hidden;
+}
+#barre_h { touch-action: none; }
+/* no text selection or Blockly flicker while dragging a divider */
+body.cr-dragging, body.cr-dragging * { user-select: none !important; cursor: inherit; }
+body.cr-dragging #content_blocks, body.cr-dragging #content_code { pointer-events: none; }

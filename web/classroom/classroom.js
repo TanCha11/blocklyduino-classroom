@@ -90,16 +90,28 @@
   }
 
   /**
-   * Size the block area, code panel and message panel to fit the window.
-   * (BlocklyDuino's own sizing left the C++ code panel at zero height.)
+   * Page layout. Blocks and code sit side by side and always fill the width
+   * (the code panel is a percentage, set with the divider). The message
+   * panel at the bottom can be dragged taller or shorter.
    */
+  let layoutQueued = false;
+  function layoutSoon() {
+    if (layoutQueued) return;
+    layoutQueued = true;
+    requestAnimationFrame(() => { layoutQueued = false; layout(); });
+  }
+
   function layout() {
     const panel = $('content_serial'), up = $('wrapper_up'), bar = $('barre_h');
     const area = $('content_area'), codeBox = $('content_code');
     if (!panel || !up || !bar) return;
     const top = up.getBoundingClientRect().top;
-    const avail = Math.max(200, window.innerHeight - top - 4);
-    const panelH = state.consoleOpen ? Math.min(240, Math.round(avail * 0.38)) : 10;
+    const avail = Math.max(200, window.innerHeight - top - 2);
+    let panelH = 10;
+    if (state.consoleOpen) {
+      panelH = state.panelH || Math.min(240, Math.round(avail * 0.33));
+      panelH = Math.max(80, Math.min(panelH, avail - bar.offsetHeight - 150));
+    }
     const upH = Math.max(120, avail - bar.offsetHeight - panelH);
     up.style.height = upH + 'px';
     panel.style.height = panelH + 'px';
@@ -114,19 +126,81 @@
       blocks.style.width = area.offsetWidth + 'px';
       blocks.style.height = area.offsetHeight + 'px';
     }
+    const copyBtn = $('copyCodeButton');
+    if (copyBtn && codeBox) copyBtn.style.visibility = codeBox.offsetWidth > 60 ? 'visible' : 'hidden';
     try { editor.resize(); } catch (e) { /* ignore */ }
     try { Blockly.svgResize(Code.workspace); } catch (e) { /* ignore */ }
   }
 
-  /** Show the C++ code next to the blocks, like the original BlocklyDuino. */
-  function showCodePanel() {
-    const up = $('wrapper_up'), area = $('content_area'), codeBox = $('content_code');
-    if (!up || !area || !codeBox) return;
-    const w = up.clientWidth;
-    const codeW = Math.round(w * 0.32);
-    codeBox.style.width = codeW + 'px';
-    area.style.width = (w - codeW - 16) + 'px';
-    if ($('copyCodeButton')) $('copyCodeButton').style.visibility = 'visible';
+  function savePref(key, value) { try { localStorage.setItem('classroom.' + key, String(value)); } catch (e) { /* ignore */ } }
+  function loadPref(key) { try { return localStorage.getItem('classroom.' + key); } catch (e) { return null; } }
+
+  /** Width of the C++ code panel, as a percent of the window (0 = hidden). */
+  function setCodeWidth(pct, save) {
+    pct = Math.max(0, Math.min(70, pct));
+    if (pct < 4) pct = 0; // snap closed
+    state.codePct = pct;
+    if (pct > 0) state.lastCodePct = pct;
+    document.documentElement.style.setProperty('--cr-code-width', pct + '%');
+    if (save) savePref('codePct', pct);
+    layoutSoon();
+  }
+
+  /** Smooth dragging for the two dividers (mouse, touchpad, touch screen). */
+  function initDividers() {
+    const sep = $('separator'), bar = $('barre_h'), up = $('wrapper_up');
+    // Turn off BlocklyDuino's own mouse-only dragging.
+    if (sep) sep.onmousedown = null;
+    if (bar) bar.onmousedown = null;
+
+    function drag(handle, onMove, onEnd) {
+      handle.addEventListener('pointerdown', e => {
+        if (e.button !== 0 || e.target.closest('button, input, select, a, label, #cr-status')) return;
+        e.preventDefault();
+        handle.setPointerCapture(e.pointerId);
+        document.body.classList.add('cr-dragging');
+        const move = ev => onMove(ev);
+        const end = () => {
+          handle.removeEventListener('pointermove', move);
+          handle.removeEventListener('pointerup', end);
+          handle.removeEventListener('pointercancel', end);
+          document.body.classList.remove('cr-dragging');
+          onEnd();
+          layout();
+        };
+        handle.addEventListener('pointermove', move);
+        handle.addEventListener('pointerup', end);
+        handle.addEventListener('pointercancel', end);
+      });
+    }
+
+    if (sep && up) {
+      drag(sep, ev => {
+        const r = up.getBoundingClientRect();
+        setCodeWidth(((r.right - ev.clientX) / r.width) * 100, false);
+      }, () => savePref('codePct', state.codePct));
+      // Double-click the divider to hide / show the code.
+      sep.addEventListener('dblclick', () => {
+        setCodeWidth(state.codePct > 0 ? 0 : (state.lastCodePct || defaultCodePct()), true);
+      });
+      sep.title = 'Drag to resize the code panel. Double-click to hide or show it.';
+    }
+
+    if (bar) {
+      drag(bar, ev => {
+        const h = window.innerHeight - ev.clientY - bar.offsetHeight / 2;
+        if (h < 50) { state.consoleOpen = false; }
+        else { state.consoleOpen = true; state.panelH = h; }
+        layoutSoon();
+      }, () => { if (state.panelH) savePref('panelH', Math.round(state.panelH)); });
+      bar.title = 'Drag up or down to resize the message panel';
+    }
+  }
+
+  function defaultCodePct() {
+    const c = parseFloat(CFG.codePanelPercent);
+    if (!isNaN(c)) return c;
+    return window.innerWidth >= 900 ? 35 : 0;
   }
 
   function setConsole(open) {
@@ -280,8 +354,8 @@
   }
 
   function showPort() {
-    const label = state.port ? portLabel(state.port) : 'no board picked';
-    if ($('portSelected_span')) $('portSelected_span').textContent = ' : ' + label;
+    const label = state.port ? portLabel(state.port) : 'not picked yet';
+    if ($('portSelected_span')) $('portSelected_span').textContent = '  ·  USB: ' + label;
     if ($('boardSelected_span')) $('boardSelected_span').textContent = boardName(boardId());
     const b = $('serialButton');
     if (b) {
@@ -430,8 +504,13 @@
   // -------------------------------------------------------------------------
   function install() {
     buildPanel();
-    if (window.innerWidth >= 900) showCodePanel();
-    window.addEventListener('resize', () => setTimeout(layout, 0));
+    initDividers();
+    const savedPct = parseFloat(loadPref('codePct'));
+    setCodeWidth(isNaN(savedPct) ? defaultCodePct() : savedPct, false);
+    state.lastCodePct = state.codePct || defaultCodePct();
+    const savedPanel = parseFloat(loadPref('panelH'));
+    if (!isNaN(savedPanel)) state.panelH = savedPanel;
+    window.addEventListener('resize', layoutSoon);
     setConsole(false);
 
     // Replace BlocklyDuino's "local helper program" buttons with ours.

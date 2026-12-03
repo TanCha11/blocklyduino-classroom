@@ -13,4 +13,11 @@ window.CLASSROOM_CONFIG = {
 
   // Default speed for the Serial Monitor (match Serial.begin(...) in the code).
   serialMonitorBaud: 9600,
+
+  // Show the big part pictures on blocks (true) or keep blocks compact (false).
+  blockPictures: false,
+
+  // How much of the screen the C++ code panel starts with (0 hides it).
+  // Students can drag the divider; the page remembers their choice.
+  codePanelPercent: 35,
 };
