@@ -1,0 +1,30 @@
+# Libraries installed on the compile server.
+#
+# One library per line, using its exact name from the Arduino Library Manager
+# (search for it at https://www.arduino.cc/reference/en/libraries/ ).
+# Lines starting with "git " install straight from a GitHub link instead.
+# Lines starting with # are notes and are ignored.
+#
+# To add a library: add a line, save, and redeploy the server (see SETUP-GUIDE).
+# Dependencies (for example "Adafruit GFX Library" for SSD1306) install automatically.
+
+# --- Needed by BlocklyDuino's own blocks (don't remove) ---------------------
+Servo
+OneWire
+Grove Ultrasonic Ranger
+git https://github.com/Seeed-Studio/Grove_SerialLCDV1.1.git
+
+# --- Common classroom kit parts --------------------------------------------
+LiquidCrystal
+LiquidCrystal I2C
+Stepper
+DallasTemperature
+DHT sensor library
+Adafruit Unified Sensor
+Adafruit NeoPixel
+NewPing
+IRremote
+Keypad
+Grove - LCD RGB Backlight
+Adafruit SSD1306
+Adafruit GFX Library

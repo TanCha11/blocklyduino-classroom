@@ -1,0 +1,17 @@
+# Plan B: host the compile server on Render's free plan instead of Google Cloud Run.
+# Render reads this file when you choose "New > Blueprint" and pick this repository.
+# Note: free Render servers go to sleep after 15 minutes without use and take
+# about a minute to wake up, so open the page a minute before class.
+services:
+  - type: web
+    name: blocklyduino-compiler
+    runtime: docker
+    plan: free
+    rootDir: server
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: MAX_PARALLEL
+        value: "1"
+      - key: ALLOWED_ORIGINS
+        value: "*"
