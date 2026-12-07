@@ -527,8 +527,6 @@
       const label = $(id + '_span_menu');
       if (label) {
         label.textContent = TOOLS[id].label;
-        label.style.cursor = 'pointer';
-        label.onclick = b.onclick;
       }
       b.onmouseover = () => { if ($('content_hoverButton')) $('content_hoverButton').textContent = TOOLS[id].label; };
     }
@@ -544,7 +542,25 @@
     }
   }
 
+  /**
+   * In BlocklyDuino's menus only the small icon was clickable. Make the words
+   * next to each icon click it too (one handler for every menu).
+   */
+  function makeMenuTextClickable() {
+    document.addEventListener('click', e => {
+      const text = e.target.closest && e.target.closest('.menu_text');
+      if (!text) return;
+      let btn = text.previousElementSibling;
+      while (btn && btn.tagName !== 'BUTTON') btn = btn.previousElementSibling;
+      if (!btn || btn.disabled || btn.offsetParent === null) return;
+      e.preventDefault();
+      e.stopPropagation();
+      btn.click(); // also closes the menu, like clicking the icon
+    }, true);
+  }
+
   function install() {
+    makeMenuTextClickable();
     buildPanel();
     hookUpTools();
     initDividers();

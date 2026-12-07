@@ -266,9 +266,6 @@
       if (btn) btn.title = labels[id];
       if (text) {
         text.textContent = labels[id];
-        // In BlocklyDuino only the small icon was clickable, not the words.
-        text.style.cursor = 'pointer';
-        text.onclick = e => { e.stopPropagation(); if (btn) btn.click(); };
       }
     }
     // The menu buttons call Code.xxx() by name, so they now use the functions above.
