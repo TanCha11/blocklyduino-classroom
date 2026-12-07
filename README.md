@@ -22,6 +22,9 @@ BlocklyDuino v2 (block programming for Arduino), set up so students can **compil
 - Variables of every type are declared correctly. The original skipped one type.
 - Blocks are compact by default (no big part pictures) with Arduino-style names: digitalWrite, analogRead, tone, Serial print... Set `blockPictures: true` in `config.js` to bring the pictures back.
 - The blocks and code panel always fill the screen. The divider drags smoothly (mouse, trackpad or touch), double-click hides the code, and the page remembers the size.
+- **Save** opens Chrome's Save-as window (or downloads to Downloads), Ctrl+S works, and **Open** loads a project (.bduino) into the blocks or an Arduino sketch (.ino) into the code panel. Copy copies the whole program, and the new Paste button pastes code in.
+- Typed, pasted or opened code is kept ("Code edited by hand") until the student clicks "Use blocks again". It is also saved inside the project file.
+- The Tools menu opens the bundled tools (HackCable wiring, Block Factory, HTML blocks, colour converter). Menu items that need the desktop app are hidden.
 - Serial.begin defaults to 9600, the same as the Serial Monitor.
 - The default board is the Arduino Uno, and changing boards no longer breaks the page address.
 

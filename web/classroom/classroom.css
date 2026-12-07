@@ -125,3 +125,58 @@
 /* no text selection or Blockly flicker while dragging a divider */
 body.cr-dragging, body.cr-dragging * { user-select: none !important; cursor: inherit; }
 body.cr-dragging #content_blocks, body.cr-dragging #content_code { pointer-events: none; }
+
+/* ---- Paste button (under Copy) and the "edited by hand" banner ------------ */
+#pasteCodeButton {
+  position: absolute;
+  top: 130px;
+  right: 5px;
+  border-radius: 5px;
+  z-index: 5;
+}
+#content_code { position: relative; }
+#cr-manual-banner {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #fff4d6;
+  border-top: 2px solid #e0a800;
+  color: #5c4300;
+  font: 13px Arial, sans-serif;
+}
+#cr-manual-banner[hidden] { display: none; }
+#cr-manual-banner .cr-btn { background: #00878f; border-color: #00878f; color: #fff; }
+
+/* keep Copy / Paste above the code panel's scrollbar */
+#copyCodeButton, #pasteCodeButton { z-index: 12; right: 22px; }
+
+/* keep icon + text centred inside the panel buttons (older page styles
+   were nudging the label down and to the right) */
+.cr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  line-height: 1;
+  white-space: nowrap;
+  width: auto;
+}
+.cr-btn span, .cr-btn i {
+  position: static !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  top: auto !important;
+  left: auto !important;
+  float: none !important;
+  line-height: 1 !important;
+  font-size: inherit;
+}
+
+/* IoT menu items (web server, Papyrus, Arrowhead, Blynk) only work in the
+   BlocklyDuino desktop app */
+#iotConnectButton { display: none !important; }

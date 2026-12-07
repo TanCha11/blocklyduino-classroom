@@ -127,7 +127,11 @@
       blocks.style.height = area.offsetHeight + 'px';
     }
     const copyBtn = $('copyCodeButton');
-    if (copyBtn && codeBox) copyBtn.style.visibility = codeBox.offsetWidth > 60 ? 'visible' : 'hidden';
+    if (copyBtn && codeBox) {
+      const vis = codeBox.offsetWidth > 60 ? 'visible' : 'hidden';
+      copyBtn.style.visibility = vis;
+      if ($('pasteCodeButton')) $('pasteCodeButton').style.visibility = vis;
+    }
     try { editor.resize(); } catch (e) { /* ignore */ }
     try { Blockly.svgResize(Code.workspace); } catch (e) { /* ignore */ }
   }
@@ -502,8 +506,47 @@
   // -------------------------------------------------------------------------
   // Hook into BlocklyDuino
   // -------------------------------------------------------------------------
+  /**
+   * The Tools menu buttons were only connected in BlocklyDuino's desktop app.
+   * Open the tools bundled with it in a new tab.
+   */
+  function hookUpTools() {
+    const lang = (window.Code && Code.LANG) || 'en';
+    const rgbLang = ['en', 'fr', 'de'].includes(lang) ? lang : 'en';
+    const TOOLS = {
+      wiringButton:          { url: 'tools/hackcable/index.html', label: 'Wiring diagram (HackCable)' },
+      factoryButton:         { url: 'tools/blockFactory/blockFactory.html?lang=' + lang, label: 'Block Factory (design new blocks)' },
+      htmlButton:            { url: 'tools/html/html_factory.html', label: 'Web page blocks (HTML, not Arduino)' },
+      colorConversionButton: { url: 'tools/RGB/RGB_' + rgbLang + '.html', label: 'Colour converter (RGB / HEX)' },
+    };
+    for (const id in TOOLS) {
+      const b = $(id);
+      if (!b) continue;
+      b.onclick = () => window.open(TOOLS[id].url, '_blank', 'noopener');
+      b.title = TOOLS[id].label;
+      const label = $(id + '_span_menu');
+      if (label) {
+        label.textContent = TOOLS[id].label;
+        label.style.cursor = 'pointer';
+        label.onclick = b.onclick;
+      }
+      b.onmouseover = () => { if ($('content_hoverButton')) $('content_hoverButton').textContent = TOOLS[id].label; };
+    }
+    // "Data conversion" never had a tool behind it: hide it.
+    const dc = $('dataConversionButton');
+    if (dc) {
+      dc.style.display = 'none';
+      const lbl = $('dataConversionButton_span_menu');
+      if (lbl) lbl.style.display = 'none';
+      const hr = dc.previousElementSibling && dc.previousElementSibling.previousElementSibling;
+      if (dc.previousElementSibling && dc.previousElementSibling.tagName === 'HR') dc.previousElementSibling.style.display = 'none';
+      else if (hr && hr.tagName === 'HR') hr.style.display = 'none';
+    }
+  }
+
   function install() {
     buildPanel();
+    hookUpTools();
     initDividers();
     const savedPct = parseFloat(loadPref('codePct'));
     setCodeWidth(isNaN(savedPct) ? defaultCodePct() : savedPct, false);
@@ -566,5 +609,5 @@
     }, 0);
   });
 
-  window.Classroom = { compile, onUpload, onVerify, pickPort, startMonitor, stopMonitor, state, _setConsole: setConsole };
+  window.Classroom = { msg, compile, onUpload, onVerify, pickPort, startMonitor, stopMonitor, state, _setConsole: setConsole };
 })();
