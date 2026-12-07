@@ -262,8 +262,14 @@
       saveXMLButton: 'Save project (blocks)', saveCodeButton: 'Save Arduino code (.ino)',
     };
     for (const id in labels) {
-      if ($(id)) $(id).title = labels[id];
-      if ($(id + '_span_menu')) $(id + '_span_menu').textContent = labels[id];
+      const btn = $(id), text = $(id + '_span_menu');
+      if (btn) btn.title = labels[id];
+      if (text) {
+        text.textContent = labels[id];
+        // In BlocklyDuino only the small icon was clickable, not the words.
+        text.style.cursor = 'pointer';
+        text.onclick = e => { e.stopPropagation(); if (btn) btn.click(); };
+      }
     }
     // The menu buttons call Code.xxx() by name, so they now use the functions above.
     addPasteButton();
